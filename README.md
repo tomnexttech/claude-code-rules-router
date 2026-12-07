@@ -16,7 +16,7 @@ Plain Python (standard library only, 3.9 or newer), JSON, and Claude Code hooks.
 ## Install
 
 ```
-git clone <this repo> && cd claude-code-rules-router
+git clone https://github.com/tomnexttech/claude-code-rules-router.git && cd claude-code-rules-router
 python install.py --dry-run     # shows what would change, writes nothing
 python install.py               # installs into ~/.claude (settings.json is backed up first)
 ```
