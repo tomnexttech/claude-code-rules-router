@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "note": "Source of truth for your rules. 'always' is injected into every request. A scene is injected only when the message matches one of its triggers (regular expressions, max 3 scenes per message). 'must' lists what a subagent brief has to contain; if it is missing, the brief is stopped once. 'subagent_bind' is appended to every subagent brief. The contents below are examples. Rewrite them as your own rules.",
+  "always": [
+    "Answer with the conclusion first, in three sentences or fewer",
+    "Do not start work that was not asked for. If you notice something, add one line about it",
+    "Before saying you did or fixed something, check the real thing (file, count, output)"
+  ],
+  "subagent_bind": "Do not modify production files; test on a copy. Do not send, publish or post anything externally; stop at a draft.",
+  "scenes": [
+    {
+      "id": "publish",
+      "name": "Publishing and sending",
+      "prio": 90,
+      "triggers": ["(?i)\\b(publish|post|tweet|upload|send|release|deploy)\\b"],
+      "inject": "Publish and send rules: the final press of publish, post or send is made by the user. Stop at the draft and a pre-flight checklist (recipient, amount, personal data present or not).",
+      "must": []
+    },
+    {
+      "id": "delegate",
+      "name": "Briefing a subagent",
+      "prio": 70,
+      "triggers": ["(?i)\\b(research|investigate|look into|summari[sz]e|compile|find out)\\b"],
+      "inject": "Brief rules: quote the user's own words in the brief. Say which places may be touched and which may not. Fix the finish line in one line (what to return, what evidence to check).",
+      "must": [
+        {"pat": "(?i)original|quote|verbatim|\"[^\"]{8,}\"", "rule": "Quote the user's original words in the brief.", "when": ""},
+        {"pat": "(?i)do not touch|don't touch|must not touch|copy|copies|duplicate", "rule": "State in one line which places must not be touched (production, personal files).", "when": ""}
+      ]
+    }
+  ]
+}
