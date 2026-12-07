@@ -7,7 +7,7 @@
   python install.py --uninstall                  remove only the entries the router added (other settings untouched)
 
 The router itself is copied to <claude-dir>/rules-router/. An existing rules/situations.json is never overwritten.
-Only settings.json entries whose command contains "rules-router" belong to the router. Re-installing does not duplicate them.
+Only settings.json entries that run the two scripts under rules-router/hooks/ belong to the router. Re-installing does not duplicate them.
 """
 import argparse
 import json
@@ -44,8 +44,16 @@ def plan(router_dir, py):
     }
 
 
+OUR_SCRIPTS = (TAG + "/hooks/always_floor.py", TAG + "/hooks/rules_router.py")
+
+
 def _ours(entry):
-    return any(TAG in (x.get("command") or "") for x in entry.get("hooks", []))
+    # Match only the two scripts this installer registers, so an unrelated hook
+    # whose command merely contains "rules-router" is left alone.
+    def is_ours(c):
+        c = (c or "").replace("\\", "/")
+        return any(s in c for s in OUR_SCRIPTS)
+    return any(is_ours(x.get("command")) for x in entry.get("hooks", []))
 
 
 def merge(settings, new):
@@ -109,7 +117,11 @@ def main():
                 print("Kept (already exists): " + dst)
                 continue
             shutil.copytree(src, dst, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    json.dump(after, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    # Write to a temp file and swap it in, so an interrupted run cannot leave a half-written settings.json.
+    tmp = sp + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(after, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, sp)
     print("Done. " + ("Removed." if a.uninstall else "Reopen Claude Code for it to take effect."))
     return 0
 

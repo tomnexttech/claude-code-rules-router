@@ -1,5 +1,7 @@
 # claude-code-rules-router
 
+> Independent project by VECTOR MODS. Not affiliated with Anthropic.
+
 **Claude Code forgets the rules you gave it. This makes it stop.**
 
 You tell Claude Code "keep answers short", "never publish without asking", "test on a copy". Twenty messages later, or after a context summary, or inside a subagent, the rule is gone. Putting everything in CLAUDE.md does not fix it: the file gets long, and a rule buried on line 200 is a rule that is not read.
@@ -23,7 +25,7 @@ python install.py               # installs into ~/.claude (settings.json is back
 
 Reopen Claude Code and send "hello". If `[Always-on rules]` appears at the top of the conversation context, it works.
 
-Remove it with `python uninstall.py`. That removes only the hook entries it added; your other settings and hooks are untouched. A timestamped backup of `settings.json` is made on every install and uninstall.
+Remove it with `python uninstall.py`. That removes only the hook entries it added; your other settings and hooks are kept (the file is rewritten as formatted JSON). A timestamped backup of `settings.json` is made on every install and uninstall.
 
 To try it without touching your real settings, point it at any folder: `python install.py --claude-dir ./sandbox-claude`.
 
